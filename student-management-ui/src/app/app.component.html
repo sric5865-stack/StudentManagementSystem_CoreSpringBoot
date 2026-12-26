@@ -1,0 +1,67 @@
+<div class="app-shell">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" routerLink="/" id="brand-home-link">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10L12 5 2 10l10 5 10-5z"></path>
+            <path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"></path>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>Student Management System</strong>
+          <small>Academic Records Portal</small>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="Primary navigation">
+        <a
+          routerLink="/"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="nav-link"
+          id="nav-dashboard"
+        >Dashboard</a>
+        <a
+          routerLink="/students"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="nav-link"
+          id="nav-students"
+        >Students</a>
+        <a
+          routerLink="/students/new"
+          routerLinkActive="active"
+          class="btn btn-primary btn-sm nav-cta"
+          id="nav-add-student"
+        >+ Add Student</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="toast-stack" aria-live="polite" aria-atomic="true">
+    @for (toast of notifications.toasts(); track toast.id) {
+      <div class="toast" [class]="'toast toast-' + toast.type" role="status">
+        <span class="toast-dot" aria-hidden="true"></span>
+        <span class="toast-text">{{ toast.text }}</span>
+        <button
+          type="button"
+          class="toast-close"
+          (click)="notifications.dismiss(toast.id)"
+          aria-label="Dismiss notification"
+        >×</button>
+      </div>
+    }
+  </div>
+
+  <main class="app-main">
+    <router-outlet></router-outlet>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>Student Management System &middot; Angular 19 + Spring Boot 3 + PostgreSQL</span>
+      <span>Assignment 3 &middot; {{ currentYear }}</span>
+    </div>
+  </footer>
+</div>

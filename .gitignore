@@ -1,0 +1,41 @@
+# Node.js dependencies
+node_modules/
+
+# Angular generated files
+dist/
+.angular/
+
+# Maven build output
+target/
+
+# Java compiled files
+*.class
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# Environment and secret files
+.env
+.env.*
+!.env.example
+application-local.properties
+**/application-local.properties
+
+# Private keys
+*.pem
+*.key

@@ -1,0 +1,148 @@
+<section class="page-shell">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">{{ isEditMode() ? 'Edit Student' : 'Register New Student' }}</h1>
+      <p class="page-subtitle">
+        {{ isEditMode()
+          ? 'Update the selected student record and save changes directly to PostgreSQL.'
+          : 'Add a new student record with real-time client and Spring Boot validation.' }}
+      </p>
+    </div>
+    <a routerLink="/students" class="btn btn-secondary">← Back to Students</a>
+  </div>
+
+  @if (notFound()) {
+    <div class="card empty-state">
+      <div class="empty-state-icon">404</div>
+      <h3>Student record not found</h3>
+      <p>The student you tried to edit does not exist or may have been deleted.</p>
+      <a routerLink="/students" class="btn btn-primary">Return to Student List</a>
+    </div>
+  } @else if (loadingStudent()) {
+    <div class="card loading-state">
+      <span class="spinner" aria-hidden="true"></span>
+      <span>Loading student record...</span>
+    </div>
+  } @else {
+    <div class="form-layout">
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="card form-card" novalidate id="student-form">
+        @if (successMessage(); as ok) {
+          <div class="alert alert-success" role="status" id="form-success-banner">
+            <div>
+              <strong>Success!</strong> {{ ok }}
+              <div class="success-links">
+                <a routerLink="/students" class="inline-link">View all students →</a>
+              </div>
+            </div>
+          </div>
+        }
+
+        @if (serverError(); as err) {
+          <div class="alert alert-error" role="alert" id="form-error-banner">
+            <div>
+              <strong>Could not save student</strong>
+              <p>{{ err }}</p>
+            </div>
+          </div>
+        }
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="fullName">Full Name <span class="req">*</span></label>
+            <input
+              id="fullName"
+              type="text"
+              formControlName="fullName"
+              placeholder="e.g., Rahul Sharma"
+              [class.invalid]="getFieldError('fullName')"
+              autocomplete="name"
+            />
+            @if (getFieldError('fullName'); as msg) {
+              <span class="field-error" id="error-fullName">{{ msg }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="email">Email Address <span class="req">*</span></label>
+            <input
+              id="email"
+              type="email"
+              formControlName="email"
+              placeholder="e.g., rahul@example.com"
+              [class.invalid]="getFieldError('email')"
+              autocomplete="email"
+            />
+            @if (getFieldError('email'); as msg) {
+              <span class="field-error" id="error-email">{{ msg }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="course">Course <span class="req">*</span></label>
+            <input
+              id="course"
+              type="text"
+              formControlName="course"
+              placeholder="e.g., Java"
+              list="course-suggestions"
+              [class.invalid]="getFieldError('course')"
+            />
+            <datalist id="course-suggestions">
+              @for (item of suggestedCourses; track item) {
+                <option [value]="item"></option>
+              }
+            </datalist>
+            @if (getFieldError('course'); as msg) {
+              <span class="field-error" id="error-course">{{ msg }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="age">Age <span class="req">*</span></label>
+            <input
+              id="age"
+              type="number"
+              min="16"
+              max="100"
+              formControlName="age"
+              placeholder="16 – 100"
+              [class.invalid]="getFieldError('age')"
+            />
+            @if (getFieldError('age'); as msg) {
+              <span class="field-error" id="error-age">{{ msg }}</span>
+            }
+          </div>
+        </div>
+
+        <div class="form-actions">
+          @if (!isEditMode()) {
+            <button type="button" class="btn btn-secondary" (click)="resetForm()" [disabled]="submitting()">
+              Reset
+            </button>
+          } @else {
+            <a [routerLink]="['/students', studentId()]" class="btn btn-secondary">Cancel</a>
+          }
+
+          <button type="submit" class="btn btn-primary" id="submit-student-btn" [disabled]="submitting()">
+            @if (submitting()) {
+              <span class="spinner" aria-hidden="true"></span>
+              {{ isEditMode() ? 'Updating...' : 'Registering...' }}
+            } @else {
+              {{ isEditMode() ? 'Save Changes' : 'Register Student' }}
+            }
+          </button>
+        </div>
+      </form>
+
+      <aside class="card side-note">
+        <h2>Validation Rules</h2>
+        <ul>
+          <li>Full name is required (2–100 characters).</li>
+          <li>Email must be valid and unique in PostgreSQL.</li>
+          <li>Course is required (up to 100 characters).</li>
+          <li>Age must be between <strong>16</strong> and <strong>100</strong>.</li>
+        </ul>
+      </aside>
+    </div>
+  }
+</section>

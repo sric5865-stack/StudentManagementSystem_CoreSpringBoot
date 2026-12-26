@@ -1,0 +1,116 @@
+<section class="page-shell">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Student Management System</h1>
+      <p class="page-subtitle">Manage enrollments, search student profiles, and keep PostgreSQL records up to date.</p>
+    </div>
+
+    <div class="header-actions">
+      <a routerLink="/students" class="btn btn-secondary" id="dashboard-view-students-btn">View Students</a>
+      <a routerLink="/students/new" class="btn btn-primary" id="dashboard-add-student-btn">+ Add Student</a>
+    </div>
+  </div>
+
+  @if (error(); as errorMessage) {
+    <div class="alert alert-error" role="alert">
+      <div class="alert-body">
+        <strong>Unable to connect to the backend.</strong>
+        <p>{{ errorMessage }}</p>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" (click)="loadOverview()">Retry</button>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="card loading-state">
+      <span class="spinner" aria-hidden="true"></span>
+      <span>Loading live student metrics from PostgreSQL...</span>
+    </div>
+  } @else {
+    <div class="kpi-grid">
+      <article class="card kpi-card">
+        <span class="kpi-label">Total Registered Students</span>
+        <strong class="kpi-value tabular" id="kpi-total-students">{{ totalStudents() }}</strong>
+        <span class="kpi-meta">Stored permanently in PostgreSQL</span>
+      </article>
+
+      <article class="card kpi-card">
+        <span class="kpi-label">Active Courses</span>
+        <strong class="kpi-value tabular" id="kpi-active-courses">{{ activeCourses() }}</strong>
+        <span class="kpi-meta">Distinct academic tracks enrolled</span>
+      </article>
+
+      <article class="card kpi-card">
+        <span class="kpi-label">Average Student Age</span>
+        <strong class="kpi-value tabular" id="kpi-average-age">{{ averageAge() }}</strong>
+        <span class="kpi-meta">Eligible range: 16 to 100 years</span>
+      </article>
+    </div>
+
+    <div class="dashboard-grid">
+      <section class="card panel">
+        <div class="panel-header">
+          <div>
+            <h2>Recent Registrations</h2>
+            <p>Latest student records synced with Spring Boot API</p>
+          </div>
+          <a routerLink="/students" class="btn btn-ghost btn-sm">See all →</a>
+        </div>
+
+        @if (recentStudents().length === 0) {
+          <div class="empty-state">
+            <div class="empty-state-icon">S</div>
+            <h3>No students registered yet</h3>
+            <p>Add your first student to see live records and course insights here.</p>
+            <a routerLink="/students/new" class="btn btn-primary">Register First Student</a>
+          </div>
+        } @else {
+          <div class="recent-list">
+            @for (student of recentStudents(); track student.id) {
+              <a [routerLink]="['/students', student.id]" class="recent-row">
+                <div class="recent-avatar" aria-hidden="true">
+                  {{ student.fullName.charAt(0).toUpperCase() }}
+                </div>
+                <div class="recent-info">
+                  <strong>{{ student.fullName }}</strong>
+                  <span>{{ student.email }}</span>
+                </div>
+                <span class="course-badge">{{ student.course }}</span>
+                <span class="recent-age tabular">{{ student.age }} yrs</span>
+              </a>
+            }
+          </div>
+        }
+      </section>
+
+      <section class="card panel">
+        <div class="panel-header">
+          <div>
+            <h2>Course Distribution</h2>
+            <p>Enrollment share by course</p>
+          </div>
+        </div>
+
+        @if (courseDistribution().length === 0) {
+          <div class="panel-empty">
+            Course breakdown will appear once students are registered.
+          </div>
+        } @else {
+          <div class="distribution-list">
+            @for (item of courseDistribution(); track item.course) {
+              <div class="distribution-item">
+                <div class="distribution-label">
+                  <span>{{ item.course }}</span>
+                  <span class="tabular"><strong>{{ item.count }}</strong> ({{ item.percentage }}%)</span>
+                </div>
+                <div class="bar-track" aria-hidden="true">
+                  <div class="bar-fill" [style.width.%]="item.percentage"></div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </section>
+    </div>
+  }
+</section>

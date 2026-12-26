@@ -1,0 +1,87 @@
+<section class="page-shell">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Student Details</h1>
+      <p class="page-subtitle">Individual profile loaded from PostgreSQL.</p>
+    </div>
+    <a routerLink="/students" class="btn btn-secondary">← Back to Students</a>
+  </div>
+
+  @if (loading()) {
+    <div class="card loading-state">
+      <span class="spinner" aria-hidden="true"></span>
+      <span>Loading student profile...</span>
+    </div>
+  } @else if (notFound()) {
+    <div class="card empty-state" id="student-not-found-card">
+      <div class="empty-state-icon">404</div>
+      <h3>Student record not found</h3>
+      <p>No student exists with the requested ID. It may have been removed or the URL is invalid.</p>
+      <a routerLink="/students" class="btn btn-primary">View All Students</a>
+    </div>
+  } @else if (error()) {
+    <div class="alert alert-error" role="alert">{{ error() }}</div>
+  } @else {
+    @if (student(); as s) {
+      <article class="card detail-card" id="student-detail-card">
+        <div class="detail-top">
+          <div class="profile-head">
+            <div class="profile-avatar" aria-hidden="true">{{ getInitials(s.fullName) }}</div>
+            <div>
+              <h2>{{ s.fullName }}</h2>
+              <p class="profile-id tabular">Student ID #{{ s.id }}</p>
+            </div>
+          </div>
+
+          <div class="detail-actions">
+            <a [routerLink]="['/students', s.id, 'edit']" class="btn btn-primary" id="details-edit-btn">Edit Student</a>
+            <button type="button" class="btn btn-danger" id="details-delete-btn" (click)="showDeleteModal.set(true)">Delete</button>
+          </div>
+        </div>
+
+        <dl class="info-grid">
+          <div class="info-item">
+            <dt>Full Name</dt>
+            <dd id="detail-fullName">{{ s.fullName }}</dd>
+          </div>
+          <div class="info-item">
+            <dt>Email Address</dt>
+            <dd id="detail-email">{{ s.email }}</dd>
+          </div>
+          <div class="info-item">
+            <dt>Course</dt>
+            <dd><span class="course-badge" id="detail-course">{{ s.course }}</span></dd>
+          </div>
+          <div class="info-item">
+            <dt>Age</dt>
+            <dd class="tabular" id="detail-age">{{ s.age }} years</dd>
+          </div>
+        </dl>
+      </article>
+
+      @if (showDeleteModal()) {
+        <div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="details-delete-title">
+          <div class="modal-card">
+            <h2 class="modal-title" id="details-delete-title">Delete Student Record?</h2>
+            <p class="modal-body">
+              Permanently delete <strong>{{ s.fullName }}</strong> ({{ s.email }}, ID #{{ s.id }}) from PostgreSQL?
+            </p>
+            <div class="modal-actions">
+              <button type="button" class="btn btn-secondary" (click)="showDeleteModal.set(false)" [disabled]="deleting()">
+                Cancel
+              </button>
+              <button type="button" class="btn btn-danger" (click)="confirmDelete()" [disabled]="deleting()">
+                @if (deleting()) {
+                  <span class="spinner" aria-hidden="true"></span>
+                  Deleting...
+                } @else {
+                  Delete Student
+                }
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    }
+  }
+</section>

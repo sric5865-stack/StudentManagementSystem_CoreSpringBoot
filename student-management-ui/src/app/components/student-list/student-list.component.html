@@ -1,0 +1,151 @@
+<section class="page-shell">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Students</h1>
+      <p class="page-subtitle">Search by full name, email, or course — all data is read live from PostgreSQL.</p>
+    </div>
+
+    <a routerLink="/students/new" class="btn btn-primary" id="list-add-student-btn">+ Add Student</a>
+  </div>
+
+  <div class="card toolbar">
+    <div class="search-box">
+      <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </svg>
+      <input
+        id="student-search-input"
+        type="search"
+        class="search-input"
+        placeholder="Search by full name, email, or course..."
+        [ngModel]="searchTerm()"
+        (ngModelChange)="onSearchChange($event)"
+        autocomplete="off"
+      />
+      @if (searchTerm()) {
+        <button
+          type="button"
+          class="clear-btn"
+          id="clear-search-btn"
+          (click)="clearSearch()"
+          aria-label="Clear search"
+        >×</button>
+      }
+    </div>
+
+    <div class="toolbar-meta">
+      <span class="record-count tabular" id="student-record-count">
+        {{ students().length }} {{ students().length === 1 ? 'student' : 'students' }}
+      </span>
+      <button type="button" class="btn btn-secondary btn-sm" (click)="loadStudents()" [disabled]="loading()">
+        Refresh
+      </button>
+    </div>
+  </div>
+
+  @if (error(); as errorMessage) {
+    <div class="alert alert-error" role="alert">
+      <span class="alert-text">{{ errorMessage }}</span>
+      <button type="button" class="btn btn-secondary btn-sm" (click)="loadStudents()">Retry</button>
+    </div>
+  }
+
+  <div class="card table-card">
+    @if (loading()) {
+      <div class="loading-state">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Loading students...</span>
+      </div>
+    } @else if (students().length === 0) {
+      @if (searchTerm().trim()) {
+        <div class="empty-state">
+          <div class="empty-state-icon">?</div>
+          <h3>No matching students found</h3>
+          <p>No records match "{{ searchTerm() }}". Try a different name, email, or course.</p>
+          <button type="button" class="btn btn-secondary" (click)="clearSearch()">Clear Search</button>
+        </div>
+      } @else {
+        <div class="empty-state">
+          <div class="empty-state-icon">+</div>
+          <h3>No student records yet</h3>
+          <p>Register your first student to populate the PostgreSQL database.</p>
+          <a routerLink="/students/new" class="btn btn-primary">Add Student</a>
+        </div>
+      }
+    } @else {
+      <div class="table-wrap">
+        <table class="students-table" id="students-table">
+          <thead>
+            <tr>
+              <th>Student ID</th>
+              <th>Full Name</th>
+              <th>Email</th>
+              <th>Course</th>
+              <th>Age</th>
+              <th class="actions-col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (student of students(); track student.id) {
+              <tr>
+                <td class="id-cell tabular">#{{ student.id }}</td>
+                <td class="name-cell">
+                  <a [routerLink]="['/students', student.id]" class="student-link">{{ student.fullName }}</a>
+                </td>
+                <td class="email-cell">{{ student.email }}</td>
+                <td><span class="course-badge">{{ student.course }}</span></td>
+                <td class="tabular">{{ student.age }}</td>
+                <td class="actions-cell">
+                  <a [routerLink]="['/students', student.id]" class="btn btn-ghost btn-sm" [id]="'view-student-' + student.id">View</a>
+                  <a [routerLink]="['/students', student.id, 'edit']" class="btn btn-secondary btn-sm" [id]="'edit-student-' + student.id">Edit</a>
+                  <button
+                    type="button"
+                    class="btn btn-danger-ghost btn-sm"
+                    [id]="'delete-student-' + student.id"
+                    (click)="requestDelete(student)"
+                  >Delete</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+  @if (studentToDelete(); as target) {
+    <div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+      <div class="modal-card">
+        <h2 class="modal-title" id="delete-modal-title">Delete Student Record?</h2>
+        <p class="modal-body">
+          You are about to permanently remove <strong>{{ target.fullName }}</strong>
+          ({{ target.email }}, ID #{{ target.id }}) from PostgreSQL. This action cannot be undone.
+        </p>
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            id="cancel-delete-btn"
+            (click)="cancelDelete()"
+            [disabled]="deleting()"
+          >Cancel</button>
+          <button
+            type="button"
+            class="btn btn-danger"
+            id="confirm-delete-btn"
+            (click)="confirmDelete()"
+            [disabled]="deleting()"
+          >
+            @if (deleting()) {
+              <span class="spinner" aria-hidden="true"></span>
+              Deleting...
+            } @else {
+              Delete Student
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</section>
